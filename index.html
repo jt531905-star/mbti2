@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI AIカウンセラー</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            max-width: 250px;
+            min-width: 200px;
+            padding: 20px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .mode-btn .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn .title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-card p, .result-card ul {
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .result-card ul {
+            margin-left: 20px;
+        }
+
+        .result-card li {
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .compatibility-score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 MBTI AIカウンセラー</h1>
+            <p>あなたの性格と人間関係をサポートします</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="selectMode('self')">
+                <div class="icon">👤</div>
+                <div class="title">自己分析</div>
+            </button>
+            <button class="mode-btn" onclick="selectMode('relationship')">
+                <div class="icon">💬</div>
+                <div class="title">関係性アドバイス</div>
+            </button>
+        </div>
+
+        <div class="card">
+            <!-- 自己分析モード -->
+            <div id="selfMode">
+                <form id="selfForm" onsubmit="handleSelfAnalysis(event)">
+                    <div class="form-section">
+                        <h2 class="section-title">あなたのプロフィール</h2>
+                        
+                        <div class="form-group">
+                            <label for="selfMbti">MBTIタイプ</label>
+                            <select id="selfMbti" required>
+                                <option value="">選択してください</option>
+                                <option value="INTJ">INTJ - 建築家</option>
+                                <option value="INTP">INTP - 論理学者</option>
+                                <option value="ENTJ">ENTJ - 指揮官</option>
+                                <option value="ENTP">ENTP - 討論者</option>
+                                <option value="INFJ">INFJ - 提唱者</option>
+                                <option value="INFP">INFP - 仲介者</option>
+                                <option value="ENFJ">ENFJ - 主人公</option>
+                                <option value="ENFP">ENFP - 広報運動家</option>
+                                <option value="ISTJ">ISTJ - 管理者</option>
+                                <option value="ISFJ">ISFJ - 擁護者</option>
+                                <option value="ESTJ">ESTJ - 幹部</option>
+                                <option value="ESFJ">ESFJ - 領事官</option>
+                                <option value="ISTP">ISTP - 巨匠</option>
+                                <option value="ISFP">ISFP - 冒険家</option>
+                                <option value="ESTP">ESTP - 起業家</option>
+                                <option value="ESFP">ESFP - エンターテイナー</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfAge">年齢</label>
+                            <input type="number" id="selfAge" min="1" max="120" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfGender">性別</label>
+                            <select id="selfGender" required>
+                                <option value="">選択してください</option>
+                                <option value="男性">男性</option>
+                                <option value="女性">女性</option>
+                                <option value="その他">その他</option>
+                                <option value="回答しない">回答しない</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfCity">住んでいる町の名前</label>
+                            <input type="text" id="selfCity" placeholder="例：渋谷" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">カウンセリングを受ける</button>
+                </form>
+            </div>
+
+            <!-- 関係性アドバイスモード -->
+            <div id="relationshipMode" class="hidden">
+                <form id="relationshipForm" onsubmit="handleRelationshipAnalysis(event)">
+                    <div class="form-section">
+                        <h2 class="section-title">あなたのプロフィール</h2>
+                        
+                        <div class="form-group">
+                            <label for="selfMbtiRel">MBTIタイプ</label>
+                            <select id="selfMbtiRel" required>
+                                <option value="">選択してください</option>
+                                <option value="INTJ">INTJ - 建築家</option>
+                                <option value="INTP">INTP - 論理学者</option>
+                                <option value="ENTJ">ENTJ - 指揮官</option>
+                                <option value="ENTP">ENTP - 討論者</option>
+                                <option value="INFJ">INFJ - 提唱者</option>
+                                <option value="INFP">INFP - 仲介者</option>
+                                <option value="ENFJ">ENFJ - 主人公</option>
+                                <option value="ENFP">ENFP - 広報運動家</option>
+                                <option value="ISTJ">ISTJ - 管理者</option>
+                                <option value="ISFJ">ISFJ - 擁護者</option>
+                                <option value="ESTJ">ESTJ - 幹部</option>
+                                <option value="ESFJ">ESFJ - 領事官</option>
+                                <option value="ISTP">ISTP - 巨匠</option>
+                                <option value="ISFP">ISFP - 冒険家</option>
+                                <option value="ESTP">ESTP - 起業家</option>
+                                <option value="ESFP">ESFP - エンターテイナー</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfAgeRel">年齢</label>
+                            <input type="number" id="selfAgeRel" min="1" max="120" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfGenderRel">性別</label>
+                            <select id="selfGenderRel" required>
+                                <option value="">選択してください</option>
+                                <option value="男性">男性</option>
+                                <option value="女性">女性</option>
+                                <option value="その他">その他</option>
+                                <option value="回答しない">回答しない</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selfCityRel">住んでいる町の名前</label>
+                            <input type="text" id="selfCityRel" placeholder="例：渋谷" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2 class="section-title">相手のプロフィール</h2>
+                        
+                        <div class="form-group">
+                            <label for="partnerMbti">MBTIタイプ</label>
+                            <select id="partnerMbti" required>
+                                <option value="">選択してください</option>
+                                <option value="INTJ">INTJ - 建築家</option>
+                                <option value="INTP">INTP - 論理学者</option>
+                                <option value="ENTJ">ENTJ - 指揮官</option>
+                                <option value="ENTP">ENTP - 討論者</option>
+                                <option value="INFJ">INFJ - 提唱者</option>
+                                <option value="INFP">INFP - 仲介者</option>
+                                <option value="ENFJ">ENFJ - 主人公</option>
+                                <option value="ENFP">ENFP - 広報運動家</option>
+                                <option value="ISTJ">ISTJ - 管理者</option>
+                                <option value="ISFJ">ISFJ - 擁護者</option>
+                                <option value="ESTJ">ESTJ - 幹部</option>
+                                <option value="ESFJ">ESFJ - 領事官</option>
+                                <option value="ISTP">ISTP - 巨匠</option>
+                                <option value="ISFP">ISFP - 冒険家</option>
+                                <option value="ESTP">ESTP - 起業家</option>
+                                <option value="ESFP">ESFP - エンターテイナー</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="partnerAge">年齢</label>
+                            <input type="number" id="partnerAge" min="1" max="120" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="partnerGender">性別</label>
+                            <select id="partnerGender" required>
+                                <option value="">選択してください</option>
+                                <option value="男性">男性</option>
+                                <option value="女性">女性</option>
+                                <option value="その他">その他</option>
+                                <option value="回答しない">回答しない</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="partnerCity">住んでいる町の名前</label>
+                            <input type="text" id="partnerCity" placeholder="例：新宿" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="relationshipType">関係性の種類</label>
+                            <select id="relationshipType" required>
+                                <option value="">選択してください</option>
+                                <option value="恋人・パートナー">💑 恋人・パートナー</option>
+                                <option value="友人">👥 友人</option>
+                                <option value="家族">👨‍👩‍👧‍👦 家族</option>
+                                <option value="同僚・上司・部下">💼 同僚・上司・部下</option>
+                                <option value="その他">🤝 その他</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">関係性アドバイスを受ける</button>
+                </form>
+            </div>
+
+            <!-- ローディング -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AIがカウンセリング内容を作成中...</p>
+            </div>
+
+            <!-- 結果表示 -->
+            <div class="result-section" id="resultSection">
+                <button class="back-btn" onclick="backToForm()">← 戻る</button>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="mbti-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
